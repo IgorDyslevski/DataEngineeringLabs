@@ -1,0 +1,43 @@
+name: dataeng-hw4
+
+services:
+  zk1:
+    image: zookeeper:3.9.6-jre-17
+    environment:
+      ZOO_MY_ID: 1
+      ZOO_SERVERS: server.1=zk1:2888:3888;2181 server.2=zk2:2888:3888;2181 server.3=zk3:2888:3888;2181
+    ports:
+      - "127.0.0.1:2181:2181"
+    volumes:
+      - data1:/data
+      - journal1:/datalog
+
+  zk2:
+    image: zookeeper:3.9.6-jre-17
+    environment:
+      ZOO_MY_ID: 2
+      ZOO_SERVERS: server.1=zk1:2888:3888;2181 server.2=zk2:2888:3888;2181 server.3=zk3:2888:3888;2181
+    ports:
+      - "127.0.0.1:2182:2181"
+    volumes:
+      - data2:/data
+      - journal2:/datalog
+
+  zk3:
+    image: zookeeper:3.9.6-jre-17
+    environment:
+      ZOO_MY_ID: 3
+      ZOO_SERVERS: server.1=zk1:2888:3888;2181 server.2=zk2:2888:3888;2181 server.3=zk3:2888:3888;2181
+    ports:
+      - "127.0.0.1:2183:2181"
+    volumes:
+      - data3:/data
+      - journal3:/datalog
+
+volumes:
+  data1:
+  data2:
+  data3:
+  journal1:
+  journal2:
+  journal3:

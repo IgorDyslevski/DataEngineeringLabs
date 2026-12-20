@@ -1,0 +1,305 @@
+ДЗ 4, вывод команд, 13.12.2026
+Убрал повторяющиеся строки JVM и подключения zkCli. Время процессов по Москве, в логах серверов UTC.
+$ docker compose -f hw4/compose.yaml up -d --pull never
+$ docker compose -f hw4/compose.yaml ps --format 'table {{.Service}}\t{{.State}}\t{{.Ports}}'
+SERVICE   STATE     PORTS
+zk1       running   127.0.0.1:2181->2181/tcp
+zk2       running   127.0.0.1:2182->2181/tcp
+zk3       running   127.0.0.1:2183->2181/tcp
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 cat /data/myid
+1
+
+$ docker compose -f hw4/compose.yaml exec -T zk2 cat /data/myid
+2
+
+$ docker compose -f hw4/compose.yaml exec -T zk3 cat /data/myid
+3
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 cat /conf/zoo.cfg
+dataDir=/data
+dataLogDir=/datalog
+tickTime=2000
+initLimit=5
+syncLimit=2
+autopurge.snapRetainCount=3
+autopurge.purgeInterval=0
+maxClientCnxns=60
+standaloneEnabled=true
+admin.enableServer=true
+server.1=zk1:2888:3888;2181
+server.2=zk2:2888:3888;2181
+server.3=zk3:2888:3888;2181
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 zkServer.sh version
+Apache ZooKeeper, version 3.9.6 2026-09-03 19:29 UTC
+ZooKeeper JMX enabled by default
+Using config: /conf/zoo.cfg
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 java -version
+openjdk version "17.0.21" 2026-10-20
+OpenJDK Runtime Environment Temurin-17.0.21+9 (build 17.0.21+9)
+OpenJDK 64-Bit Server VM Temurin-17.0.21+9 (build 17.0.21+9, mixed mode, sharing)
+
+1. Роли трёх серверов
+$ docker compose -f hw4/compose.yaml exec -T zk1 zkServer.sh status
+Mode: follower
+
+$ docker compose -f hw4/compose.yaml exec -T zk2 zkServer.sh status
+Mode: follower
+
+$ docker compose -f hw4/compose.yaml exec -T zk3 zkServer.sh status
+Mode: leader
+
+2. Без одного сервера
+$ docker compose -f hw4/compose.yaml stop -t 5 zk1
+ Container dataeng-hw4-zk1-1 Stopping
+ Container dataeng-hw4-zk1-1 Stopped
+
+$ docker compose -f hw4/compose.yaml exec -T zk3 zkServer.sh status
+Mode: leader
+
+$ docker compose -f hw4/compose.yaml exec -T zk2 zkServer.sh status
+Mode: follower
+
+$ docker compose -f hw4/compose.yaml exec -T zk2 zkCli.sh -server 127.0.0.1:2181 -timeout 4000 -waitforconnection create /hw4-quorum-20261213_214452 two-alive
+Created /hw4-quorum-20261213_214452
+
+$ docker compose -f hw4/compose.yaml exec -T zk3 zkCli.sh -server 127.0.0.1:2181 -timeout 4000 -waitforconnection get /hw4-quorum-20261213_214452
+two-alive
+
+3. Без двух серверов
+$ docker compose -f hw4/compose.yaml stop -t 5 zk2
+ Container dataeng-hw4-zk2-1 Stopping
+ Container dataeng-hw4-zk2-1 Stopped
+
+$ docker compose -f hw4/compose.yaml exec -T zk3 zkServer.sh status
+Error contacting service. It is probably not running.
+
+$ docker compose -f hw4/compose.yaml exec -T zk3 zkCli.sh -server 127.0.0.1:2181 -timeout 4000 -waitforconnection get /hw4-quorum-20261213_214452
+org.apache.zookeeper.ClientCnxn$EndOfStreamException: Unable to read additional data from server sessionid 0x0, likely server has closed socket
+org.apache.zookeeper.ClientCnxn$EndOfStreamException: Unable to read additional data from server sessionid 0x0, likely server has closed socket
+org.apache.zookeeper.ClientCnxn$EndOfStreamException: Unable to read additional data from server sessionid 0x0, likely server has closed socket
+Exception in thread "main" java.io.IOException: org.apache.zookeeper.KeeperException$ConnectionLossException: KeeperErrorCode = ConnectionLoss
+Caused by: org.apache.zookeeper.KeeperException$ConnectionLossException: KeeperErrorCode = ConnectionLoss
+	... 3 more
+
+4. Возврат двух серверов
+$ docker compose -f hw4/compose.yaml start zk1 zk2
+ Container dataeng-hw4-zk2-1 Starting
+ Container dataeng-hw4-zk1-1 Starting
+ Container dataeng-hw4-zk2-1 Started
+ Container dataeng-hw4-zk1-1 Started
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 zkServer.sh status
+Mode: follower
+
+$ docker compose -f hw4/compose.yaml exec -T zk2 zkServer.sh status
+Mode: leader
+
+$ docker compose -f hw4/compose.yaml exec -T zk3 zkServer.sh status
+Error contacting service. It is probably not running.
+
+$ docker compose -f hw4/compose.yaml restart -t 5 zk3
+ Container dataeng-hw4-zk3-1 Restarting
+ Container dataeng-hw4-zk3-1 Started
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 zkServer.sh status
+Mode: follower
+
+$ docker compose -f hw4/compose.yaml exec -T zk2 zkServer.sh status
+Mode: leader
+
+$ docker compose -f hw4/compose.yaml exec -T zk3 zkServer.sh status
+Mode: follower
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 zkCli.sh -server 127.0.0.1:2181 -timeout 4000 -waitforconnection get /hw4-quorum-20261213_214452
+two-alive
+
+$ docker compose -f hw4/compose.yaml exec -T zk3 zkCli.sh -server 127.0.0.1:2181 -timeout 4000 -waitforconnection delete /hw4-quorum-20261213_214452
+
+5. Эфемерный узел. Сессия A открыта в zk1, проверка из zk2.
+$ docker compose -f hw4/compose.yaml exec -T zk1 zkCli.sh -server 127.0.0.1:2181 -timeout 10000 -waitforconnection
+> create -e /hw4-ephemeral-20261213_214617 session-A
+[zk: 127.0.0.1:2181(CONNECTED) 0] Created /hw4-ephemeral-20261213_214617
+$ docker compose -f hw4/compose.yaml exec -T zk2 zkCli.sh -server 127.0.0.1:2181 -timeout 4000 -waitforconnection get -s /hw4-ephemeral-20261213_214617
+session-A
+cZxid = 0x200000007
+ctime = Sun Dec 13 18:46:22 UTC 2026
+mZxid = 0x200000007
+mtime = Sun Dec 13 18:46:22 UTC 2026
+pZxid = 0x200000007
+cversion = 0
+dataVersion = 0
+aclVersion = 0
+ephemeralOwner = 0x100218d30a90001
+dataLength = 9
+numChildren = 0
+
+В zk1:
+> quit
+$ docker compose -f hw4/compose.yaml exec -T zk2 zkCli.sh -server 127.0.0.1:2181 -timeout 4000 -waitforconnection get /hw4-ephemeral-20261213_214617
+Node does not exist: /hw4-ephemeral-20261213_214617
+
+6. Остановка координатора без защиты
+$ FENCING=0 .venv/bin/python -B -u -m hw4.run
+/hw4/20261213-214922-690114-f0  FENCING=0
+2026-12-13 21:49:22,827 A PID 99183, FENCING=0, сессия 10 с
+2026-12-13 21:49:22,841 A стал лидером, эпоха 1
+2026-12-13 21:49:22,915 A чекпоинт 0/26, начинаю с блока 1
+2026-12-13 21:49:22,960 B PID 99184, FENCING=0, сессия 10 с
+2026-12-13 21:49:22,970 B ожидаю освобождения /leader
+2026-12-13 21:49:23,135 A сохранён блок 1/26, вакансий 210
+2026-12-13 21:49:24,388 A сохранён блок 2/26, вакансий 220
+2026-12-13 21:49:25,636 A сохранён блок 3/26, вакансий 203
+2026-12-13 21:49:26,877 A сохранён блок 4/26, вакансий 216
+2026-12-13 21:49:28,112 A сохранён блок 5/26, вакансий 210
+2026-12-13 21:49:29,378 A сохранён блок 6/26, вакансий 219
+2026-12-13 21:49:30,622 A сохранён блок 7/26, вакансий 250
+2026-12-13 21:49:31,853 A сохранён блок 8/26, вакансий 212
+2026-12-13T21:49:31.857 SIGSTOP A, после блока 8
+2026-12-13 21:49:37,984 B ожидаю освобождения /leader
+2026-12-13 21:49:39,791 B стал лидером, эпоха 2
+Смена лидера A -> B за 7.934 с
+2026-12-13 21:49:39,887 B чекпоинт 8/26, начинаю с блока 9
+2026-12-13 21:49:40,111 B сохранён блок 9/26, вакансий 191
+2026-12-13 21:49:41,365 B сохранён блок 10/26, вакансий 241
+2026-12-13 21:49:42,613 B сохранён блок 11/26, вакансий 345
+2026-12-13 21:49:43,862 B сохранён блок 12/26, вакансий 404
+2026-12-13 21:49:45,122 B сохранён блок 13/26, вакансий 386
+2026-12-13 21:49:46,350 B сохранён блок 14/26, вакансий 422
+2026-12-13 21:49:47,625 B сохранён блок 15/26, вакансий 454
+2026-12-13 21:49:48,873 B сохранён блок 16/26, вакансий 205
+2026-12-13 21:49:50,111 B сохранён блок 17/26, вакансий 167
+2026-12-13 21:49:51,371 B сохранён блок 18/26, вакансий 160
+2026-12-13 21:49:52,601 B сохранён блок 19/26, вакансий 160
+2026-12-13 21:49:53,853 B сохранён блок 20/26, вакансий 197
+2026-12-13 21:49:55,089 B сохранён блок 21/26, вакансий 194
+2026-12-13 21:49:56,353 B сохранён блок 22/26, вакансий 197
+2026-12-13 21:49:57,615 B сохранён блок 23/26, вакансий 194
+2026-12-13 21:49:58,878 B сохранён блок 24/26, вакансий 227
+2026-12-13 21:50:00,113 B сохранён блок 25/26, вакансий 181
+2026-12-13 21:50:01,221 B сохранён блок 26/26, вакансий 35
+2026-12-13 21:50:02,257 B из чекпоинта 8, посчитано 18 блоков
+2026-12-13 21:50:02,258 B ДЗ 3 совпало: вакансий 6100, пар 15755, вхождений 104741, Java + Spring Framework 1965
+2026-12-13 21:50:02,277 B записал результат, эпоха 2, версия указателя 1
+SIGCONT A, пауза 40.010 с
+2026-12-13 21:50:11,882 A Connection dropped: socket connection broken
+2026-12-13 21:50:11,882 A Transition to CONNECTING
+2026-12-13 21:50:11,891 A Session has expired
+2026-12-13 21:50:11,923 A из чекпоинта 18, посчитано 8 блоков
+2026-12-13 21:50:11,923 A ДЗ 3 совпало: вакансий 6100, пар 15755, вхождений 104741, Java + Spring Framework 1965
+2026-12-13 21:50:11,931 A записал результат, эпоха 1, версия указателя 2
+Указатель: {"owner": "A", "epoch": 1, "file": "data/20261213-214922-690114-f0/pairs.json"}, версия 2
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 zkCli.sh -server 127.0.0.1:2181 get -s /hw4/20261213-214922-690114-f0/epoch
+B
+cZxid = 0x200000015
+ctime = Sun Dec 13 18:49:22 UTC 2026
+mZxid = 0x20000001e
+mtime = Sun Dec 13 18:49:39 UTC 2026
+pZxid = 0x200000015
+cversion = 0
+dataVersion = 2
+aclVersion = 0
+ephemeralOwner = 0x0
+dataLength = 1
+numChildren = 0
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 zkCli.sh -server 127.0.0.1:2181 get -s /hw4/20261213-214922-690114-f0/result
+{"owner": "A", "epoch": 1, "file": "data/20261213-214922-690114-f0/pairs.json"}
+cZxid = 0x200000016
+ctime = Sun Dec 13 18:49:22 UTC 2026
+mZxid = 0x200000025
+mtime = Sun Dec 13 18:50:11 UTC 2026
+pZxid = 0x200000016
+cversion = 0
+dataVersion = 2
+aclVersion = 0
+ephemeralOwner = 0x0
+dataLength = 79
+numChildren = 0
+
+7. Остановка координатора с защитой по эпохе
+$ FENCING=1 .venv/bin/python -B -u -m hw4.run
+/hw4/20261213-215026-737704-f1  FENCING=1
+2026-12-13 21:50:26,861 A PID 99381, FENCING=1, сессия 10 с
+2026-12-13 21:50:26,874 A стал лидером, эпоха 1
+2026-12-13 21:50:26,929 A чекпоинт 0/26, начинаю с блока 1
+2026-12-13 21:50:26,993 B PID 99382, FENCING=1, сессия 10 с
+2026-12-13 21:50:27,001 B ожидаю освобождения /leader
+2026-12-13 21:50:27,151 A сохранён блок 1/26, вакансий 210
+2026-12-13 21:50:28,414 A сохранён блок 2/26, вакансий 220
+2026-12-13 21:50:29,642 A сохранён блок 3/26, вакансий 203
+2026-12-13 21:50:30,898 A сохранён блок 4/26, вакансий 216
+2026-12-13 21:50:32,146 A сохранён блок 5/26, вакансий 210
+2026-12-13 21:50:33,408 A сохранён блок 6/26, вакансий 219
+2026-12-13 21:50:34,646 A сохранён блок 7/26, вакансий 250
+2026-12-13 21:50:35,888 A сохранён блок 8/26, вакансий 212
+2026-12-13T21:50:35.896 SIGSTOP A, после блока 8
+2026-12-13 21:50:42,033 B ожидаю освобождения /leader
+2026-12-13 21:50:43,769 B стал лидером, эпоха 2
+Смена лидера A -> B за 7.872 с
+2026-12-13 21:50:43,845 B чекпоинт 8/26, начинаю с блока 9
+2026-12-13 21:50:44,063 B сохранён блок 9/26, вакансий 191
+2026-12-13 21:50:45,313 B сохранён блок 10/26, вакансий 241
+2026-12-13 21:50:46,576 B сохранён блок 11/26, вакансий 345
+2026-12-13 21:50:47,843 B сохранён блок 12/26, вакансий 404
+2026-12-13 21:50:49,099 B сохранён блок 13/26, вакансий 386
+2026-12-13 21:50:50,340 B сохранён блок 14/26, вакансий 422
+2026-12-13 21:50:51,608 B сохранён блок 15/26, вакансий 454
+2026-12-13 21:50:52,844 B сохранён блок 16/26, вакансий 205
+2026-12-13 21:50:54,103 B сохранён блок 17/26, вакансий 167
+2026-12-13 21:50:55,352 B сохранён блок 18/26, вакансий 160
+2026-12-13 21:50:56,600 B сохранён блок 19/26, вакансий 160
+2026-12-13 21:50:57,850 B сохранён блок 20/26, вакансий 197
+2026-12-13 21:50:59,119 B сохранён блок 21/26, вакансий 194
+2026-12-13 21:51:00,366 B сохранён блок 22/26, вакансий 197
+2026-12-13 21:51:01,605 B сохранён блок 23/26, вакансий 194
+2026-12-13 21:51:02,860 B сохранён блок 24/26, вакансий 227
+2026-12-13 21:51:04,122 B сохранён блок 25/26, вакансий 181
+2026-12-13 21:51:05,201 B сохранён блок 26/26, вакансий 35
+2026-12-13 21:51:06,233 B из чекпоинта 8, посчитано 18 блоков
+2026-12-13 21:51:06,233 B ДЗ 3 совпало: вакансий 6100, пар 15755, вхождений 104741, Java + Spring Framework 1965
+2026-12-13 21:51:06,251 B записал результат, эпоха 2, версия указателя 1
+SIGCONT A, пауза 40.010 с
+2026-12-13 21:51:15,910 A Connection dropped: socket connection broken
+2026-12-13 21:51:15,910 A Transition to CONNECTING
+2026-12-13 21:51:15,920 A Session has expired
+2026-12-13 21:51:15,956 A из чекпоинта 18, посчитано 8 блоков
+2026-12-13 21:51:15,956 A ДЗ 3 совпало: вакансий 6100, пар 15755, вхождений 104741, Java + Spring Framework 1965
+2026-12-13 21:51:15,964 A BadVersionError: запись отклонена, устаревшая эпоха 1
+Указатель: {"owner": "B", "epoch": 2, "file": "data/20261213-215026-737704-f1/pairs.json"}, версия 1
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 zkCli.sh -server 127.0.0.1:2181 get -s /hw4/20261213-215026-737704-f1/epoch
+B
+cZxid = 0x20000002f
+ctime = Sun Dec 13 18:50:26 UTC 2026
+mZxid = 0x20000003a
+mtime = Sun Dec 13 18:50:43 UTC 2026
+pZxid = 0x20000002f
+cversion = 0
+dataVersion = 2
+aclVersion = 0
+ephemeralOwner = 0x0
+dataLength = 1
+numChildren = 0
+
+$ docker compose -f hw4/compose.yaml exec -T zk1 zkCli.sh -server 127.0.0.1:2181 get -s /hw4/20261213-215026-737704-f1/result
+{"owner": "B", "epoch": 2, "file": "data/20261213-215026-737704-f1/pairs.json"}
+cZxid = 0x200000030
+ctime = Sun Dec 13 18:50:26 UTC 2026
+mZxid = 0x20000003c
+mtime = Sun Dec 13 18:51:06 UTC 2026
+pZxid = 0x200000030
+cversion = 0
+dataVersion = 1
+aclVersion = 0
+ephemeralOwner = 0x0
+dataLength = 79
+numChildren = 0
+
+8. Истечение сессий на сервере ZooKeeper
+$ docker compose -f hw4/compose.yaml logs --no-color zk2 | grep 'Expiring session.*timeout of 10000ms exceeded'
+zk2-1  | 2026-12-13 18:49:39,766 [myid:] - INFO  [SessionTracker:o.a.z.s.ZooKeeperServer@730] - Expiring session 0x300218e548a0002, timeout of 10000ms exceeded
+zk2-1  | 2026-12-13 18:50:43,758 [myid:] - INFO  [SessionTracker:o.a.z.s.ZooKeeperServer@730] - Expiring session 0x200218d30ac0005, timeout of 10000ms exceeded
