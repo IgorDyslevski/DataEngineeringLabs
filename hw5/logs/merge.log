@@ -1,0 +1,15 @@
+NAME                READY   STATUS      RESTARTS   AGE
+pairs-merge-x7bq7   0/1     Completed   0          3s
+
+merge (4 parts): vacancies=6100, pairs=15755, occurrences=104741
+time=0.08s, peak_rss=54.6 MiB
+ 1. java + spring framework: 1965
+ 2. java + postgresql: 1625
+ 3. postgresql + spring framework: 1112
+ 4. java + sql: 1074
+ 5. git + java: 959
+ 6. java + spring boot: 947
+ 7. java + kafka: 884
+ 8. docker + java: 641
+ 9. hibernate orm + java: 637
+10. git + spring framework: 635

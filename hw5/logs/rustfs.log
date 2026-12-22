@@ -1,0 +1,62 @@
+Name:                     rustfs
+Namespace:                default
+Labels:                   <none>
+Annotations:              <none>
+Selector:                 app=rustfs
+Type:                     ClusterIP
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.96.223.31
+IPs:                      10.96.223.31
+Port:                     s3  9000/TCP
+TargetPort:               9000/TCP
+Endpoints:                10.244.0.18:9000
+Port:                     console  9001/TCP
+TargetPort:               9001/TCP
+Endpoints:                10.244.0.18:9001
+Session Affinity:         None
+Internal Traffic Policy:  Cluster
+Events:                   <none>
+
+WARNING: RUSTFS_ACCESS_KEY uses the default rustfsadmin credential. Set non-default credentials for production deployments; with an all-default pair, multi-node clusters additionally need RUSTFS_RPC_SECRET to derive internode RPC auth.
+WARNING: RUSTFS_SECRET_KEY uses the default rustfsadmin credential. Set non-default credentials for production deployments; with an all-default pair, multi-node clusters additionally need RUSTFS_RPC_SECRET to derive internode RPC auth.
+Initializing data directories: /data/disk1 /data/disk2 /data/disk3 /data/disk4
+  mkdir -p /data/disk1
+  mkdir -p /data/disk2
+  mkdir -p /data/disk3
+  mkdir -p /data/disk4
+Initializing log directory: /logs
+Starting: /usr/bin/rustfs  /data/disk1 /data/disk2 /data/disk3 /data/disk4
+
+Name:             pairs-parallel-0-5frck
+Namespace:        default
+Node:             hw5-control-plane/172.22.0.2
+Start Time:       Sun, 20 Dec 2026 22:24:22 +0300
+Status:           Succeeded
+IP:               10.244.0.21
+Controlled By:    Job/pairs-parallel
+Containers:
+  pairs:
+    Image:          hw5-pairs:latest
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Sun, 20 Dec 2026 22:24:22 +0300
+      Finished:     Sun, 20 Dec 2026 22:24:24 +0300
+    Limits:
+      cpu:     1
+      memory:  320Mi
+    Requests:
+      cpu:     250m
+      memory:  256Mi
+    Environment:
+      S3_ENDPOINT:           http://rustfs:9000
+      MODE:                  part
+      TOTAL_PARTS:           4
+      JOB_COMPLETION_INDEX:   (v1:metadata.labels['batch.kubernetes.io/job-completion-index'])
+
+2026-12-20 19:24:24 UTC      256862  hw5/parts/part-0.json
+2026-12-20 19:24:24 UTC      221204  hw5/parts/part-1.json
+2026-12-20 19:24:24 UTC      242844  hw5/parts/part-2.json
+2026-12-20 19:24:24 UTC      208833  hw5/parts/part-3.json
+2026-12-20 19:22:01 UTC   847619384  it_vacancies_2024.csv

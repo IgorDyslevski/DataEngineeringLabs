@@ -1,0 +1,18 @@
+NAME      READY   STATUS    RESTARTS   AGE
+low-pod   1/1     Running   0          76s
+
+NAME       READY   STATUS    RESTARTS   AGE
+high-pod   1/1     Running   0          30s
+Error from server (NotFound): pods "low-pod" not found
+
+107s        Normal    Started                   pod/low-pod                      Container started
+107s        Normal    Scheduled                 pod/low-pod                      Successfully assigned default/low-pod to hw5-control-plane
+107s        Normal    Pulled                    pod/low-pod                      Container image "alpine:3.20" already present on machine and can be accessed by the pod
+107s        Normal    Created                   pod/low-pod                      Container created
+31s         Normal    Killing                   pod/low-pod                      Stopping container worker
+31s         Normal    Preempted                 pod/low-pod                      Preempted by pod 6e84b2a8-2d6e-4267-88b4-16fd0b1123b3 on node hw5-control-plane
+31s         Warning   FailedScheduling          pod/high-pod                     0/1 nodes are available: 1 Insufficient cpu.
+1s          Normal    Scheduled                 pod/high-pod                     Successfully assigned default/high-pod to hw5-control-plane
+1s          Normal    Pulled                    pod/high-pod                     Container image "alpine:3.20" already present on machine and can be accessed by the pod
+1s          Normal    Created                   pod/high-pod                     Container created
+1s          Normal    Started                   pod/high-pod                     Container started

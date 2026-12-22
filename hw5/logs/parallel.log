@@ -1,0 +1,10 @@
+NAME                     READY   STATUS      RESTARTS   AGE
+pairs-parallel-0-5frck   0/1     Completed   0          5s
+pairs-parallel-1-x29q5   0/1     Completed   0          5s
+pairs-parallel-2-xcpt8   0/1     Completed   0          5s
+pairs-parallel-3-6m277   0/1     Completed   0          5s
+
+part 0/4: chunks=7, vacancies=1539, pairs=7731, time=1.57s, peak_rss=187.0 MiB
+part 1/4: chunks=7, vacancies=1494, pairs=6613, time=1.47s, peak_rss=154.4 MiB
+part 2/4: chunks=6, vacancies=1606, pairs=7238, time=1.41s, peak_rss=223.3 MiB
+part 3/4: chunks=6, vacancies=1461, pairs=6325, time=1.41s, peak_rss=186.8 MiB

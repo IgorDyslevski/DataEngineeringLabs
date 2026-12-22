@@ -9,3 +9,5 @@ logs/
 hw3/outputs/
 !hw4/logs/
 !hw4/logs/*.log
+!hw5/logs/
+!hw5/logs/*.log

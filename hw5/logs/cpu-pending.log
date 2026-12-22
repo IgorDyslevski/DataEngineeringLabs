@@ -1,0 +1,51 @@
+NAME                READY   STATUS    RESTARTS   AGE
+cpu-pending-fzj22   0/1     Pending   0          55s
+
+Name:             cpu-pending-fzj22
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             <none>
+Labels:           batch.kubernetes.io/controller-uid=7b48ddb4-c64e-4f4f-81f2-a0340d966052
+                  batch.kubernetes.io/job-name=cpu-pending
+                  controller-uid=7b48ddb4-c64e-4f4f-81f2-a0340d966052
+                  job-name=cpu-pending
+Annotations:      <none>
+Status:           Pending
+IP:               
+IPs:              <none>
+Controlled By:    Job/cpu-pending
+Containers:
+  pairs:
+    Image:      hw5-pairs:latest
+    Port:       <none>
+    Host Port:  <none>
+    Limits:
+      cpu:     32
+      memory:  256Mi
+    Requests:
+      cpu:     32
+      memory:  128Mi
+    Environment:
+      S3_ENDPOINT:  http://rustfs:9000
+      MODE:         merge
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-jfc6f (ro)
+Conditions:
+  Type           Status
+  PodScheduled   False 
+Volumes:
+  kube-api-access-jfc6f:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  55s   default-scheduler  0/1 nodes are available: 1 Insufficient cpu. no new claims to deallocate, preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.

@@ -1,0 +1,17 @@
+NAME                STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION    CONTAINER-RUNTIME
+hw5-control-plane   Ready    control-plane   33m   v1.35.8   172.22.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit   containerd://2.3.4
+
+NAME                      READY   STATUS      RESTARTS   AGE     IP            NODE                NOMINATED NODE   READINESS GATES
+cpu-pending-fzj22         0/1     Pending     0          6m42s   <none>        <none>              <none>           <none>
+high-pod                  0/1     Completed   0          2m37s   10.244.0.25   hw5-control-plane   <none>           <none>
+pairs-merge-x7bq7         0/1     Completed   0          9m7s    10.244.0.23   hw5-control-plane   <none>           <none>
+pairs-oom-b8hkv           0/1     OOMKilled   0          20m     10.244.0.16   hw5-control-plane   <none>           <none>
+pairs-parallel-0-5frck    0/1     Completed   0          11m     10.244.0.21   hw5-control-plane   <none>           <none>
+pairs-parallel-1-x29q5    0/1     Completed   0          11m     10.244.0.19   hw5-control-plane   <none>           <none>
+pairs-parallel-2-xcpt8    0/1     Completed   0          11m     10.244.0.20   hw5-control-plane   <none>           <none>
+pairs-parallel-3-6m277    0/1     Completed   0          11m     10.244.0.22   hw5-control-plane   <none>           <none>
+pairs-tuned-6hx62         0/1     Completed   0          17m     10.244.0.17   hw5-control-plane   <none>           <none>
+rustfs-66b4f47569-whspx   1/1     Running     0          13m     10.244.0.18   hw5-control-plane   <none>           <none>
+
+NAME                CPU   MEMORY
+hw5-control-plane   16    8123676Ki

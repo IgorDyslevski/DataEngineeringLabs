@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: quota-exceed
+  namespace: hw5-quota
+spec:
+  containers:
+    - name: worker
+      image: alpine:3.20
+      command: ["sleep", "60"]
+      resources:
+        requests:
+          cpu: "1"
+          memory: "512Mi"
+        limits:
+          cpu: "2"
+          memory: "1Gi"

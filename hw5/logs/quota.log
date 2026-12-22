@@ -1,0 +1,11 @@
+Name:            hw5-limits
+Namespace:       hw5-quota
+Resource         Used  Hard
+--------         ----  ----
+limits.cpu       0     1
+limits.memory    0     512Mi
+pods             0     2
+requests.cpu     0     500m
+requests.memory  0     256Mi
+
+Error from server (Forbidden): error when creating "hw5/manifests/quota-exceed.yaml": pods "quota-exceed" is forbidden: exceeded quota: hw5-limits, requested: limits.cpu=2,limits.memory=1Gi,requests.cpu=1,requests.memory=512Mi, used: limits.cpu=0,limits.memory=0,requests.cpu=0,requests.memory=0, limited: limits.cpu=1,limits.memory=512Mi,requests.cpu=500m,requests.memory=256Mi

@@ -1,0 +1,69 @@
+NAME              READY   STATUS      RESTARTS   AGE
+pairs-oom-b8hkv   0/1     OOMKilled   0          6s
+
+Name:             pairs-oom-b8hkv
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             hw5-control-plane/172.22.0.2
+Start Time:       Sun, 20 Dec 2026 22:15:30 +0300
+Labels:           batch.kubernetes.io/controller-uid=559194e8-5cc2-421c-8d1b-eb83c81bbd53
+                  batch.kubernetes.io/job-name=pairs-oom
+                  controller-uid=559194e8-5cc2-421c-8d1b-eb83c81bbd53
+                  job-name=pairs-oom
+Annotations:      <none>
+Status:           Failed
+IP:               10.244.0.16
+IPs:
+  IP:           10.244.0.16
+Controlled By:  Job/pairs-oom
+Containers:
+  pairs:
+    Container ID:   containerd://a18eb5be430390865c01b3b68766ef81823d0b9671d43de2f78cca8399e7e5db
+    Image:          hw5-pairs:latest
+    Image ID:       sha256:6bde57fe5594b6d6b0ca458b0918cfe778a801336ee748c5794a132c882072c9
+    Port:           <none>
+    Host Port:      <none>
+    State:          Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Sun, 20 Dec 2026 22:15:30 +0300
+      Finished:     Sun, 20 Dec 2026 22:15:34 +0300
+    Ready:          False
+    Restart Count:  0
+    Limits:
+      cpu:     1
+      memory:  128Mi
+    Requests:
+      cpu:     250m
+      memory:  64Mi
+    Environment:
+      S3_ENDPOINT:  http://host.docker.internal:9000
+      MODE:         full
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-hsgxt (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-hsgxt:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  6s    default-scheduler  Successfully assigned default/pairs-oom-b8hkv to hw5-control-plane
+  Normal  Pulled     6s    kubelet            spec.containers{pairs}: Container image "hw5-pairs:latest" already present on machine and can be accessed by the pod
+  Normal  Created    6s    kubelet            spec.containers{pairs}: Container created
+  Normal  Started    6s    kubelet            spec.containers{pairs}: Container started
