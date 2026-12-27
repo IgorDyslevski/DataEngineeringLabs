@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "VacancyMessage",
+  "type": "object",
+  "required": ["vacancy_id", "name", "description", "sent_at"],
+  "additionalProperties": false,
+  "properties": {
+    "vacancy_id": {
+      "type": "integer",
+      "description": "Идентификатор вакансии из слоя silver"
+    },
+    "name": {
+      "type": "string",
+      "description": "Название вакансии"
+    },
+    "description": {
+      "type": "string",
+      "description": "Текст описания вакансии"
+    },
+    "sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Время отправки в топик vacancies в формате ISO 8601"
+    }
+  }
+}

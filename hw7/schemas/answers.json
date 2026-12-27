@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AnswerMessage",
+  "type": "object",
+  "required": ["vacancy_id", "grade", "work_format", "model", "answered_at"],
+  "additionalProperties": false,
+  "properties": {
+    "vacancy_id": {
+      "type": "integer",
+      "description": "Идентификатор вакансии"
+    },
+    "grade": {
+      "type": "string",
+      "enum": ["junior", "middle", "senior", "lead"],
+      "description": "Грейд специалиста, определённый моделью"
+    },
+    "work_format": {
+      "type": "string",
+      "enum": ["офис", "гибрид", "удалённо", "не указано"],
+      "description": "Формат работы, определённый моделью"
+    },
+    "model": {
+      "type": "string",
+      "description": "Название использованной модели"
+    },
+    "answered_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Время ответа модели в формате ISO 8601"
+    }
+  }
+}

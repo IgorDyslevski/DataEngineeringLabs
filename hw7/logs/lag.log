@@ -1,0 +1,31 @@
+=== [2026-12-24 20:37:44] Замер 1 (работа в штатном режиме) ===
+
+GROUP              TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+hw7-decision-group vacancies       0          4               150             146             rdkafka-36ed8ad9-cd9e-4aa2-90c2-6030fb0b2e98 /192.168.65.1   rdkafka
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+hw7-sink-group  answers         0          4               5               1               rdkafka-1abcbc97-9dd5-451d-932a-0529131240a9 /192.168.65.1   rdkafka
+
+=== [2026-12-24 21:02:37] Замер 2 (перед принудительной остановкой) ===
+
+GROUP              TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+hw7-decision-group vacancies       0          79              150             71              rdkafka-cafb4eab-b78f-4cb6-b82b-3baad570f60c /192.168.65.1   rdkafka
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+hw7-sink-group  answers         0          81              81              0               rdkafka-2c940536-14ee-4bd6-9d1d-22373d6458e0 /192.168.65.1   rdkafka
+
+=== [2026-12-24 21:05:25] Замер 3 (Decision Service остановлен, пауза 2 мин) ===
+
+GROUP              TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+hw7-decision-group vacancies       0          79              150             71              -               -               -
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+hw7-sink-group  answers         0          81              81              0               rdkafka-2c940536-14ee-4bd6-9d1d-22373d6458e0 /192.168.65.1   rdkafka
+
+=== [2026-12-24 21:17:11] Замер 4 (после обработки всех 150 вакансий) ===
+
+GROUP              TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID
+hw7-decision-group vacancies       0          150             150             0               rdkafka-62079e15-bce2-4e0c-9fd7-7e3bdda413cc /192.168.65.1   rdkafka
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+hw7-sink-group  answers         0          152             152             0               -               -               -

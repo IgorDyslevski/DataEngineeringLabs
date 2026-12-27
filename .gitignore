@@ -12,3 +12,6 @@ hw3/outputs/
 !hw5/logs/
 !hw5/logs/*.log
 hw6/warehouse/
+!hw7/logs/
+!hw7/logs/*.log
+!hw7/answers.csv
